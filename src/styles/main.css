@@ -1,19 +1,19 @@
 :root {
-  --bg-deep: #110f12;
-  --bg-elevated: #1b171d;
-  --bg-glass: rgba(24, 20, 26, 0.8);
-  --bg-glass-strong: rgba(22, 18, 25, 0.96);
-  --border-subtle: rgba(255, 245, 235, 0.12);
-  --border-strong: rgba(255, 245, 235, 0.24);
+  --bg-deep: #011f11;
+  --bg-elevated: #032d19;
+  --bg-glass: rgba(1, 28, 15, 0.84);
+  --bg-glass-strong: rgba(1, 24, 13, 0.96);
+  --border-subtle: rgba(232, 198, 114, 0.2);
+  --border-strong: rgba(242, 214, 138, 0.42);
 
-  --text-primary: #faf6f0;
-  --text-secondary: rgba(250, 246, 240, 0.72);
-  --text-muted: rgba(250, 246, 240, 0.48);
+  --text-primary: #fbf6e8;
+  --text-secondary: rgba(251, 246, 232, 0.78);
+  --text-muted: rgba(232, 198, 114, 0.58);
 
-  --accent-coral: #ff5d47;
-  --accent-amber: #ffb84d;
-  --accent-magenta: #e04f8d;
-  --accent-teal: #2ec4b6;
+  --accent-coral: #e5be5c;
+  --accent-amber: #f5d882;
+  --accent-magenta: #c29534;
+  --accent-teal: #2d8a61;
 
   --font-display: 'Fraunces', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -85,7 +85,7 @@ input {
 /* On desktop monitors, show the exact vertical smartphone frame by default */
 @media (min-width: 820px) and (min-height: 600px) {
   body {
-    background: radial-gradient(circle at 50% 35%, #1d1721 0%, #0d0b0f 65%, #070608 100%);
+    background: radial-gradient(circle at 50% 35%, #03331c 0%, #01180d 64%, #010e07 100%);
   }
 
   .preview-bar {
@@ -155,9 +155,9 @@ input {
   }
 
   .preview-pill.is-active {
-    background: rgba(255, 93, 71, 0.22);
-    border-color: rgba(255, 93, 71, 0.48);
-    color: #ffe0d8;
+    background: rgba(229, 190, 92, 0.22);
+    border-color: rgba(245, 216, 130, 0.55);
+    color: #fbf0c9;
   }
 
   .device-stage {
@@ -232,44 +232,47 @@ input {
   padding-right: env(safe-area-inset-right, 0px);
 }
 
-/* Ambient Gallery Lighting */
+/* Ambient Neverland Emerald & Gold Stardust Lighting */
 .ambient-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 45%, #241c24 0%, #131015 62%, #0a080c 100%);
+  background: radial-gradient(circle at 50% 42%, #023b1f 0%, #012514 58%, #01160b 100%);
 }
 
 .ambient-glow {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.24;
+  filter: blur(76px);
+  opacity: 0.22;
 }
 
 .ambient-glow--warm {
-  width: 80%;
-  height: 45%;
-  top: -8%;
-  left: -10%;
-  background: radial-gradient(circle, rgba(255, 132, 75, 0.5), transparent 70%);
+  width: 86%;
+  height: 44%;
+  top: -10%;
+  left: -12%;
+  background: radial-gradient(circle, rgba(245, 216, 130, 0.48), transparent 70%);
 }
 
 .ambient-glow--magenta {
-  width: 80%;
-  height: 45%;
-  bottom: -10%;
-  right: -12%;
-  background: radial-gradient(circle, rgba(224, 79, 141, 0.45), transparent 70%);
+  width: 84%;
+  height: 46%;
+  bottom: -12%;
+  right: -14%;
+  background: radial-gradient(circle, rgba(45, 138, 97, 0.55), transparent 70%);
 }
 
 .ambient-grain {
   position: absolute;
   inset: 0;
-  opacity: 0.04;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.6) 0.5px, transparent 0.5px);
-  background-size: 4px 4px;
+  opacity: 0.16;
+  background-image:
+    radial-gradient(rgba(245, 224, 150, 0.85) 0.7px, transparent 0.7px),
+    radial-gradient(rgba(255, 248, 220, 0.55) 0.5px, transparent 0.5px);
+  background-size: 46px 46px, 29px 29px;
+  background-position: 0 0, 14px 19px;
 }
 
 /* =========================================================
@@ -373,9 +376,9 @@ input {
 }
 
 .icon-btn.is-active {
-  background: rgba(255, 93, 71, 0.22);
-  border-color: rgba(255, 93, 71, 0.5);
-  color: #ffd7cf;
+  background: rgba(229, 190, 92, 0.22);
+  border-color: rgba(245, 216, 130, 0.55);
+  color: #fbf0c9;
 }
 
 .icon-btn__label {
@@ -405,48 +408,48 @@ input {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 10px 6px;
+  padding: 2px 6px 24px;
 }
 
-/* Subtle floating edge arrows overlaid cleanly without shrinking the book */
+/* Subtle floating edge arrows tucked at far sides so artwork & names stay completely readable */
 .stage-arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
   z-index: 30;
-  width: 30px;
-  height: 44px;
+  width: 24px;
+  height: 42px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(16, 13, 19, 0.42);
-  backdrop-filter: blur(8px);
-  color: rgba(255, 250, 244, 0.9);
+  border: 1px solid rgba(242, 214, 138, 0.28);
+  background: rgba(1, 24, 13, 0.42);
+  backdrop-filter: blur(6px);
+  color: rgba(251, 246, 232, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  opacity: 0.72;
-  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  opacity: 0.48;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
 }
 
 .stage-arrow svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
 }
 
 .stage-arrow--prev {
-  left: 14px;
+  left: 3px;
 }
 
 .stage-arrow--next {
-  right: 14px;
+  right: 3px;
 }
 
 .stage-arrow:hover:not(:disabled),
 .stage-arrow:active:not(:disabled) {
-  opacity: 1;
-  background: rgba(255, 93, 71, 0.75);
-  border-color: rgba(255, 255, 255, 0.45);
+  opacity: 0.95;
+  background: rgba(194, 149, 52, 0.72);
+  border-color: rgba(245, 216, 130, 0.75);
 }
 
 .stage-arrow:disabled {
@@ -456,17 +459,16 @@ input {
 
 .stage-hint {
   position: absolute;
-  bottom: 74px;
+  bottom: 2px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 28;
-  padding: 5px 12px;
+  padding: 3px 11px;
   border-radius: var(--radius-pill);
-  background: rgba(15, 12, 18, 0.78);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 0.68rem;
-  color: rgba(250, 246, 240, 0.9);
+  background: rgba(1, 28, 15, 0.76);
+  border: 1px solid rgba(232, 198, 114, 0.24);
+  font-size: 0.65rem;
+  color: rgba(245, 216, 130, 0.9);
   pointer-events: none;
   transition: opacity 0.6s ease;
   white-space: nowrap;
@@ -613,6 +615,8 @@ input {
 .drawer {
   width: min(320px, 86%);
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
   background: var(--bg-glass-strong);
   border-left: 1px solid var(--border-subtle);
   display: flex;
@@ -626,6 +630,7 @@ input {
   justify-content: space-between;
   padding: 16px 16px 12px;
   border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
 }
 
 .drawer__eyebrow {
@@ -646,8 +651,11 @@ input {
 
 .drawer__grid {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(229, 190, 92, 0.38) transparent;
   padding: 12px 14px 20px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -675,12 +683,12 @@ input {
 
 .toc-card.is-current {
   border-color: var(--accent-coral);
-  background: rgba(255, 93, 71, 0.16);
+  background: rgba(229, 190, 92, 0.18);
 }
 
 .toc-card__thumb {
   width: 100%;
-  aspect-ratio: 9 / 14;
+  aspect-ratio: 3 / 5;
   border-radius: 7px;
   overflow: hidden;
   display: flex;
@@ -690,9 +698,10 @@ input {
   font-size: 0.72rem;
   padding: 8px;
   text-align: center;
+  background-color: #012c17;
   background-size: cover;
   background-position: center;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(232, 198, 114, 0.22);
 }
 
 .toc-card__meta {

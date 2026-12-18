@@ -18,6 +18,7 @@ export class FlipBook {
     this.container = container;
     this.viewport = container.closest('.book-viewport') || container.parentElement;
     this.pages = [...(options.pages || [])];
+    this.aspectRatio = options.aspectRatio || 0.75; // Default 3:4 matching program artwork
     this.onChange = options.onChange || (() => {});
     this.onFlipStart = options.onFlipStart || (() => {});
     this.onHotspotClick = options.onHotspotClick || (() => {});
@@ -107,6 +108,8 @@ export class FlipBook {
         ? page.image
         : `${import.meta.env.BASE_URL}${page.image.replace(/^\/+/, '')}`;
       img.alt = page.alt || page.title || `Página ${pageIndex + 1}`;
+      img.loading = pageIndex <= 2 ? 'eager' : 'lazy';
+      img.decoding = 'async';
       img.draggable = false;
       content.appendChild(img);
     } else {
@@ -267,15 +270,17 @@ export class FlipBook {
     const rect = this.viewport.getBoundingClientRect();
     if (rect.width < 40 || rect.height < 40) return;
 
-    const stackReserve = 7;
+    // Fit exact artwork aspect ratio (3:4) at maximum size inside the viewport
+    // so 100% of the ornate gold frame and dancers' names stay visible without cropping!
+    const stackReserve = 8;
     const maxW = rect.width - stackReserve;
-    const maxH = rect.height - 4;
+    const maxH = rect.height - 6;
 
     let w = maxW;
-    let h = maxH;
-
-    if (rect.width > rect.height * 0.85) {
-      w = Math.min(maxW, Math.round(maxH * 0.62));
+    let h = w / this.aspectRatio;
+    if (h > maxH) {
+      h = maxH;
+      w = h * this.aspectRatio;
     }
 
     this.bookW = Math.round(w);
@@ -664,9 +669,10 @@ export class FlipBook {
   getState() {
     const page = this.pages[this.currentPage];
     const total = this.pages.length;
-    let label = `Pág. ${this.currentPage}`;
-    if (this.currentPage === 0) label = 'Capa';
-    else if (this.currentPage === total - 1) label = 'Contracapa';
+    const displayNum = this.currentPage + 1;
+    let label = `Pág. ${displayNum}`;
+    if (page?.type === 'cover') label = 'Capa';
+    else if (page?.type === 'back-cover') label = 'Contracapa';
 
     return {
       index: this.currentPage,
@@ -687,16 +693,28 @@ export class FlipBook {
       index,
       page,
       label:
-        index === 0
+        page?.type === 'cover'
           ? 'Capa'
-          : index === total - 1
+          : page?.type === 'back-cover'
             ? 'Contracapa'
-            : `Página ${String(index).padStart(2, '0')}`,
+            : `Página ${String(index + 1).padStart(2, '0')}`,
       title: page.title || `Página ${index + 1}`,
     }));
   }
 
+  _preloadNearby() {
+    for (let offset = -1; offset <= 2; offset++) {
+      const idx = this.currentPage + offset;
+      const el = this.pageEls[idx];
+      const img = el?.querySelector('img');
+      if (img && img.loading === 'lazy') {
+        img.loading = 'eager';
+      }
+    }
+  }
+
   _emitChange(userInitiated) {
+    this._preloadNearby();
     this.onChange(this.getState(), userInitiated);
   }
 }

@@ -1,7 +1,7 @@
 import './styles/main.css';
 import './styles/book.css';
 
-import { PAGES } from './data/pages.js';
+import { BOOK_CONFIG, PAGES } from './data/pages.js';
 import { FlipBook } from './book/FlipBook.js';
 import { PageSoundEngine } from './book/sound.js';
 
@@ -210,6 +210,7 @@ function closeToc() {
 // =========================================================
 const book = new FlipBook(sceneEl, {
   pages: PAGES,
+  aspectRatio: BOOK_CONFIG.pageAspectRatio,
   onFlipStart: (isHardcover) => {
     sound.playFlip(isHardcover);
   },

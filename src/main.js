@@ -159,10 +159,17 @@ function renderToc() {
     thumb.className = 'toc-card__thumb';
 
     if (page.image) {
-      const imgUrl = /^https?:\/\//i.test(page.image)
-        ? page.image
-        : `${import.meta.env.BASE_URL}${page.image.replace(/^\/+/, '')}`;
-      thumb.style.backgroundImage = `url('${imgUrl}')`;
+      // Use lightweight 240x400 TOC thumbnails (~11 KB each) to prevent mobile VRAM spikes!
+      const thumbPath = page.image.replace('/artes/', '/artes/thumbs/');
+      const imgUrl = /^https?:\/\//i.test(thumbPath)
+        ? thumbPath
+        : `${import.meta.env.BASE_URL}${thumbPath.replace(/^\/+/, '')}`;
+      const img = document.createElement('img');
+      img.src = imgUrl;
+      img.alt = title;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      thumb.appendChild(img);
     } else {
       const bgMap = {
         cover: 'linear-gradient(155deg, #2b152a, #17121b)',

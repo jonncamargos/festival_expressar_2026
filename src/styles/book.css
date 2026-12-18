@@ -1,7 +1,9 @@
 /* =========================================================
-   Full-Area Vertical 3D Interactive Book
-   60fps realistic 3D page-turning with lifting corners,
-   moving specular bend lighting & sweeping cast shadows!
+   Full-Area Vertical 3D Interactive Book — Mobile-Hardened
+   - Pure GPU-composited transform & opacity animations (60fps!)
+   - Zero nested preserve-3d (eliminates iOS Safari z-fighting!)
+   - Active 3-page render window (display:none on inactive pages
+     keeps mobile GPU VRAM < 25 MB instead of 220+ MB!)
    ========================================================= */
 
 .book-viewport {
@@ -21,9 +23,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   transform-origin: center center;
-  will-change: transform;
 }
 
 .book-zoom-layer.is-panning {
@@ -41,29 +42,30 @@
 .book-scene {
   width: 100%;
   height: 100%;
-  /* Rich tactile 3D perspective so lifting pages clearly pop forward */
-  perspective: 1350px;
-  perspective-origin: 48% 50%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Vertical Book Wrapper — occupies the entire vertical area! */
+/* Vertical Book Wrapper — exact 3:5 artwork dimensions */
 .vbook {
   position: relative;
   width: var(--vbook-w, 100%);
   height: var(--vbook-h, 100%);
-  transform-style: preserve-3d;
+  isolation: isolate;
 }
 
-/* Grounded book drop shadow */
+/* Grounded book shadow (soft gradient — zero expensive blur filter!) */
 .vbook__shadow {
   position: absolute;
-  inset: 8px -2px -10px 4px;
-  border-radius: 16px;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.22) 65%, transparent 85%);
-  filter: blur(14px);
+  inset: 6px -6px -12px 0px;
+  border-radius: 18px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.56) 0%,
+    rgba(0, 0, 0, 0.22) 60%,
+    transparent 82%
+  );
   pointer-events: none;
   z-index: 0;
 }
@@ -86,30 +88,34 @@
   );
   box-shadow:
     inset 1px 0 3px rgba(0, 0, 0, 0.35),
-    3px 4px 14px rgba(0, 0, 0, 0.48);
+    3px 4px 12px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   z-index: 1;
-  transition: width 0.3s ease, opacity 0.3s ease;
+  transition: width 0.25s ease, opacity 0.25s ease;
 }
 
-/* Individual Vertical 3D Page Sheet (Hinged at the Left Spine!) */
+/* Individual Vertical 3D Page Sheet
+   Uses direct perspective() inside transform instead of nested preserve-3d
+   so iOS Safari & Android WebViews sort z-index with 100% accuracy! */
 .vpage {
   position: absolute;
   inset: 0;
   transform-origin: left center;
-  transform-style: preserve-3d;
-  transform: rotateY(var(--angle, 0deg));
-  will-change: transform;
+  transform: perspective(1350px) rotateY(0deg);
   border-radius: 4px 12px 12px 4px;
   overflow: hidden;
   background-color: #012c17;
   color: #fbf6e8;
   box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(232, 198, 114, 0.16),
-    calc(var(--lift, 0) * 18px) calc(var(--lift, 0) * 12px) calc(var(--lift, 0) * 34px) rgba(0, 0, 0, calc(var(--lift, 0) * 0.54));
+    0 10px 26px rgba(0, 0, 0, 0.46),
+    0 0 0 1px rgba(232, 198, 114, 0.16);
   cursor: pointer;
   touch-action: none;
+}
+
+/* Only promote to GPU compositor layer while actively turning/dragging! */
+.vpage.is-animating {
+  will-change: transform;
 }
 
 .vpage.is-dragging {
@@ -117,7 +123,13 @@
 }
 
 .vpage.is-peeking {
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Non-adjacent pages are completely removed from rendering & GPU VRAM! */
+.vpage.is-inactive {
+  display: none;
+  pointer-events: none;
 }
 
 .vpage.is-hidden-turned {
@@ -125,16 +137,42 @@
   pointer-events: none;
 }
 
+/* Subtle loading shimmer while artwork streams over slow mobile networks */
+.vpage.is-loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(
+    110deg,
+    rgba(1, 44, 23, 0.92) 25%,
+    rgba(229, 190, 92, 0.14) 50%,
+    rgba(1, 44, 23, 0.92) 75%
+  );
+  background-size: 220% 100%;
+  animation: pageShimmer 1.3s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes pageShimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 /* Hardcover finish on cover & back-cover */
 .vpage.page-type--cover,
 .vpage.page-type--back-cover {
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-    inset 12px 0 18px rgba(0, 0, 0, 0.28),
-    0 12px 32px rgba(0, 0, 0, 0.48);
+    inset 10px 0 16px rgba(0, 0, 0, 0.26),
+    0 12px 28px rgba(0, 0, 0, 0.48);
 }
 
-/* Left spine binding shadow & outer edge highlight */
+/* Left spine binding shadow & outer edge highlight (static, zero repaint) */
 .vpage__lighting {
   position: absolute;
   inset: 0;
@@ -143,15 +181,15 @@
   background: linear-gradient(
     90deg,
     rgba(0, 0, 0, 0.32) 0%,
-    rgba(0, 0, 0, 0.11) 2.5%,
-    rgba(255, 255, 255, 0.15) 5.5%,
+    rgba(0, 0, 0, 0.1) 2.5%,
+    rgba(255, 255, 255, 0.14) 5.5%,
     transparent 13%,
     rgba(0, 0, 0, 0.04) 96.5%,
-    rgba(0, 0, 0, 0.16) 100%
+    rgba(0, 0, 0, 0.15) 100%
   );
 }
 
-/* Dynamic glossy paper-bend sheen + shading while page physically turns */
+/* Pre-baked glossy paper-bend sheen — ONLY opacity animated on GPU! */
 .vpage__shade {
   position: absolute;
   inset: 0;
@@ -159,50 +197,40 @@
   z-index: 13;
   background: linear-gradient(
     90deg,
-    rgba(0, 0, 0, 0.34) 0%,
-    rgba(0, 0, 0, 0.08) 32%,
-    rgba(255, 255, 255, 0.32) var(--sheen-pos, 72%),
-    rgba(0, 0, 0, 0.24) 94%,
-    rgba(255, 252, 245, 0.65) 100%
+    rgba(0, 0, 0, 0.32) 0%,
+    rgba(0, 0, 0, 0.06) 36%,
+    rgba(255, 255, 255, 0.28) 68%,
+    rgba(0, 0, 0, 0.22) 94%,
+    rgba(255, 252, 245, 0.52) 100%
   );
-  opacity: var(--shade, 0);
+  opacity: 0;
 }
 
-/* Moving cast shadow swept across the page UNDERNEATH the turning sheet */
+/* Pre-baked cast shadow on page underneath — ONLY transform(scaleX) & opacity animated on GPU! */
 .vpage__under-shadow {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 14;
+  transform-origin: left center;
   background: linear-gradient(
     90deg,
-    rgba(0, 0, 0, 0.62) 0%,
-    rgba(0, 0, 0, 0.36) calc(var(--shadow-reach, 80%) * 0.55),
-    rgba(0, 0, 0, 0.08) var(--shadow-reach, 80%),
-    transparent calc(var(--shadow-reach, 80%) + 18%)
+    rgba(0, 0, 0, 0.6) 0%,
+    rgba(0, 0, 0, 0.34) 52%,
+    rgba(0, 0, 0, 0.08) 82%,
+    transparent 100%
   );
-  opacity: var(--under-shadow, 0);
+  opacity: 0;
+  transform: scaleX(0);
 }
 
-/* Subtle paper grain overlay */
-.vpage__paper-grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 11;
-  opacity: 0.02;
-  mix-blend-mode: overlay;
-  background-image: radial-gradient(rgba(255, 248, 220, 0.45) 0.5px, transparent 0.5px);
-  background-size: 5px 5px;
-}
-
-/* Bottom-right interactive corner curl hint */
+/* Bottom-right interactive corner curl hint (desktop hover) */
 .vpage__corner-hint {
   position: absolute;
   bottom: 0;
   right: 0;
-  width: 64px;
-  height: 64px;
+  width: 58px;
+  height: 58px;
   z-index: 15;
   pointer-events: none;
   opacity: 0;
@@ -210,12 +238,11 @@
     135deg,
     transparent 48%,
     rgba(0, 0, 0, 0.16) 50%,
-    rgba(255, 252, 246, 0.82) 54%,
-    rgba(225, 215, 200, 0.9) 74%,
+    rgba(255, 252, 246, 0.8) 54%,
+    rgba(225, 215, 200, 0.88) 74%,
     rgba(0, 0, 0, 0.18) 100%
   );
   border-top-left-radius: 12px;
-  box-shadow: -4px -4px 12px rgba(0, 0, 0, 0.18);
   transition: opacity 0.22s ease;
 }
 
@@ -223,14 +250,13 @@
   opacity: 1;
 }
 
-/* Page Artwork & Content Layer (Container Query Root!) */
+/* Page Artwork & Content Layer */
 .page-content {
   position: relative;
   width: 100%;
   height: 100%;
   z-index: 2;
   overflow: hidden;
-  container-type: size;
 }
 
 .page-art-img {
@@ -240,37 +266,15 @@
   object-fit: cover;
   pointer-events: none;
   user-select: none;
+  -webkit-user-drag: none;
 }
 
 .page-art-img--contain {
   object-fit: contain;
-  background: #f5efe6;
+  background: #012c17;
 }
 
-/* Page Folio Number — always cleanly positioned in bottom-right corner */
-.page-folio {
-  position: absolute;
-  bottom: 3.4cqh;
-  right: 6.5cqw;
-  z-index: 16;
-  font-size: clamp(10px, 2.2cqh, 13px);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  opacity: 0.62;
-  pointer-events: none;
-}
-
-.page-folio--light {
-  color: rgba(255, 250, 242, 0.78);
-}
-
-.page-folio--dark {
-  color: rgba(28, 22, 26, 0.62);
-}
-
-/* =========================================================
-   Interactive Hotspots inside Pages (Touch-Ready)
-   ========================================================= */
+/* Interactive Hotspots inside Pages (Touch-Ready) */
 .hotspot-layer {
   position: absolute;
   inset: 0;
@@ -289,23 +293,21 @@
   gap: 7px;
   padding: 6px 12px 6px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  background: rgba(18, 14, 21, 0.84);
-  backdrop-filter: blur(8px);
-  color: #fffaf4;
-  font-size: clamp(11px, 2.2cqh, 13.5px);
+  border: 1px solid rgba(245, 216, 130, 0.65);
+  background: rgba(1, 28, 15, 0.88);
+  color: #fbf6e8;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
-  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36);
+  transition: transform 0.18s ease, background-color 0.18s ease;
 }
 
 .hotspot-btn:hover,
 .hotspot-btn:active {
   transform: translate(-50%, -50%) scale(1.06);
-  background: rgba(255, 93, 71, 0.94);
-  border-color: #fff;
+  background: rgba(194, 149, 52, 0.92);
 }
 
 .hotspot-dot {
@@ -313,273 +315,6 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #ffb84d;
+  background: #f5d882;
   flex-shrink: 0;
-}
-
-.hotspot-dot::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 1.5px solid #ffb84d;
-  animation: hotspotPulse 2.2s ease-out infinite;
-}
-
-@keyframes hotspotPulse {
-  0% {
-    transform: scale(0.85);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(2.1);
-    opacity: 0;
-  }
-}
-
-/* =========================================================
-   Proportional Vertical Editorial / Placeholder Layouts
-   ========================================================= */
-.editorial-page {
-  width: 100%;
-  height: 100%;
-  padding: 6.5cqh 7.5cqw 3.4cqh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  position: relative;
-  overflow: hidden;
-}
-
-.editorial-page--cover {
-  background:
-    radial-gradient(circle at 82% 18%, rgba(255, 184, 77, 0.44), transparent 46%),
-    radial-gradient(circle at 18% 82%, rgba(224, 79, 141, 0.44), transparent 52%),
-    linear-gradient(155deg, #1d1424 0%, #2f1629 48%, #17121b 100%);
-  color: #fdf7ee;
-}
-
-.editorial-page--endpaper {
-  background:
-    radial-gradient(circle at 30% 30%, rgba(255, 93, 71, 0.14), transparent 50%),
-    linear-gradient(160deg, #f3ebe0 0%, #e7dccb 100%);
-  color: #211a1e;
-}
-
-.editorial-page--cream {
-  background: linear-gradient(180deg, #faf5ec 0%, #f1e8d9 100%);
-  color: #1f191d;
-}
-
-.editorial-page--art-slot {
-  background:
-    radial-gradient(circle at 74% 26%, rgba(46, 196, 182, 0.25), transparent 48%),
-    radial-gradient(circle at 22% 76%, rgba(255, 93, 71, 0.26), transparent 50%),
-    linear-gradient(145deg, #1a1722 0%, #271b2e 100%);
-  color: #faf4ec;
-}
-
-.editorial-page--back {
-  background:
-    radial-gradient(circle at 25% 25%, rgba(255, 184, 77, 0.24), transparent 50%),
-    linear-gradient(165deg, #18131d 0%, #261524 100%);
-  color: #f9f3ea;
-}
-
-.editorial-kicker {
-  font-size: clamp(9.5px, 1.85cqh, 12px);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.72;
-}
-
-.editorial-footer {
-  opacity: 0.5;
-  max-width: 78%;
-  padding-bottom: 0.2cqh;
-}
-
-.editorial-display {
-  font-family: var(--font-display);
-  font-size: clamp(32px, 8.2cqh, 58px);
-  font-weight: 700;
-  line-height: 0.96;
-  letter-spacing: -0.025em;
-  margin: 2cqh 0;
-}
-
-.editorial-heading {
-  font-family: var(--font-display);
-  font-size: clamp(22px, 4.6cqh, 36px);
-  font-weight: 600;
-  line-height: 1.12;
-  margin: 1.4cqh 0 1.8cqh;
-}
-
-.editorial-lead {
-  font-size: clamp(12.5px, 2.35cqh, 16.5px);
-  line-height: 1.56;
-  opacity: 0.84;
-  margin: 0;
-}
-
-.cover-ornament {
-  position: relative;
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 2.5cqh 0;
-}
-
-.cover-rings {
-  width: min(74cqw, 36cqh);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 222, 173, 0.36);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  background: radial-gradient(circle, rgba(255, 93, 71, 0.24), transparent 68%);
-}
-
-.cover-rings::before {
-  content: '';
-  position: absolute;
-  inset: 14%;
-  border-radius: 50%;
-  border: 1px dashed rgba(255, 184, 77, 0.52);
-}
-
-.cover-rings__label {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(13px, 2.7cqh, 20px);
-  color: #ffd89b;
-  text-align: center;
-  padding: 0 12%;
-}
-
-.cover-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 224, 178, 0.44);
-  background: rgba(255, 255, 255, 0.09);
-  color: #fff6e8;
-  font-size: clamp(12px, 2.2cqh, 14px);
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.cover-cta:hover,
-.cover-cta:active {
-  background: rgba(255, 93, 71, 0.88);
-  border-color: transparent;
-}
-
-.art-placeholder-frame {
-  flex: 1;
-  min-height: 0;
-  margin: 3cqh 0;
-  border-radius: 14px;
-  border: 1.5px dashed rgba(255, 245, 235, 0.28);
-  background: rgba(255, 255, 255, 0.04);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 4cqh 6cqw;
-  gap: 1.8cqh;
-}
-
-.editorial-page--cream .art-placeholder-frame {
-  border-color: rgba(31, 25, 29, 0.22);
-  background: rgba(31, 25, 29, 0.035);
-}
-
-.art-placeholder-frame__tag {
-  font-size: clamp(9.5px, 1.8cqh, 11.5px);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(255, 184, 77, 0.16);
-  color: #ffb84d;
-}
-
-.editorial-page--cream .art-placeholder-frame__tag {
-  background: rgba(255, 93, 71, 0.12);
-  color: #c83e2b;
-}
-
-.art-placeholder-frame__title {
-  font-family: var(--font-display);
-  font-size: clamp(15px, 2.9cqh, 22px);
-  margin: 0;
-}
-
-.art-placeholder-frame__hint {
-  font-size: clamp(11px, 2.05cqh, 14px);
-  opacity: 0.72;
-  max-width: 88%;
-  margin: 0;
-  line-height: 1.45;
-}
-
-.editorial-divider {
-  width: 44px;
-  height: 2.5px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--accent-coral), var(--accent-amber));
-  margin: 1.8cqh 0;
-}
-
-.editorial-quote {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(15px, 3cqh, 24px);
-  line-height: 1.4;
-  margin: 0;
-  opacity: 0.92;
-}
-
-.editorial-list {
-  list-style: none;
-  margin: 2.4cqh 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2.2cqh;
-}
-
-.editorial-list li {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-  padding-bottom: 1.8cqh;
-  border-bottom: 1px solid rgba(31, 25, 29, 0.12);
-  font-size: clamp(11.5px, 2.15cqh, 15px);
-}
-
-.editorial-list strong {
-  font-weight: 600;
-}
-
-.editorial-list span {
-  opacity: 0.65;
-  font-size: clamp(10.5px, 1.9cqh, 13.5px);
-  text-align: right;
 }

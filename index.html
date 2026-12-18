@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#110f12" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Festival Expressar — Livro Interativo</title>
+    <meta
+      name="description"
+      content="Livro interativo oficial do Festival Expressar no padrão vertical para celular. Passe as páginas com o dedo e explore conteúdos interativos."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Desktop-only preview toolbar (hidden automatically on real phones) -->
+    <div class="preview-bar" id="preview-bar">
+      <div class="preview-bar__info">
+        <span class="preview-bar__dot" aria-hidden="true"></span>
+        <span id="preview-label">Celular Vertical</span>
+        <span class="preview-bar__dim" id="preview-dim">390 × 844</span>
+      </div>
+      <div class="preview-bar__controls">
+        <button id="btn-sim-portrait" class="preview-pill is-active" type="button">
+          Celular
+        </button>
+        <button id="btn-sim-full" class="preview-pill" type="button">
+          Tela Livre
+        </button>
+      </div>
+    </div>
+
+    <!-- Phone Preview Shell (on real mobile devices, stretches 100vw x 100dvh edge-to-edge) -->
+    <div class="device-stage" id="device-stage" data-preview="portrait">
+      <div class="phone-frame" id="phone-frame">
+        <div class="phone-notch" aria-hidden="true"></div>
+
+        <div id="app" class="app-shell">
+          <!-- Ambient background -->
+          <div class="ambient-bg" aria-hidden="true">
+            <div class="ambient-glow ambient-glow--warm"></div>
+            <div class="ambient-glow ambient-glow--magenta"></div>
+            <div class="ambient-grain"></div>
+          </div>
+
+          <!-- Compact Top Bar (cleanly clear of notch / status bar) -->
+          <header class="topbar">
+            <div class="topbar__brand">
+              <button id="btn-home" class="brand-btn" type="button" title="Voltar para a capa">
+                <span class="brand-dot" aria-hidden="true"></span>
+                <span class="brand-title">Festival Expressar</span>
+              </button>
+            </div>
+
+            <div class="topbar__actions">
+              <button
+                id="btn-toc"
+                class="icon-btn"
+                type="button"
+                title="Sumário e páginas (M)"
+                aria-label="Abrir sumário e páginas"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                </svg>
+                <span class="icon-btn__label">Páginas</span>
+              </button>
+
+              <button
+                id="btn-zoom"
+                class="icon-btn"
+                type="button"
+                title="Ampliar página (Z)"
+                aria-label="Alternar modo zoom"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                  <path d="M11 8v6" />
+                  <path d="M8 11h6" />
+                </svg>
+              </button>
+
+              <button
+                id="btn-sound"
+                class="icon-btn is-active"
+                type="button"
+                title="Som ao virar página (S)"
+                aria-label="Alternar som das páginas"
+                aria-pressed="true"
+              >
+                <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                  <path d="m22 9-6 6" />
+                  <path d="m16 9 6 6" />
+                </svg>
+              </button>
+
+              <button
+                id="btn-fullscreen"
+                class="icon-btn"
+                type="button"
+                title="Tela cheia (F)"
+                aria-label="Alternar tela cheia"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+                  <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+                  <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+                  <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- Full-Area Vertical Book Stage -->
+          <main class="stage" id="book-stage">
+            <div class="book-viewport" id="book-viewport">
+              <div class="book-zoom-layer" id="book-zoom-layer">
+                <div class="book-scene" id="book-scene">
+                  <!-- Populated by FlipBook.js -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Floating translucent edge arrows (never shrink the book area!) -->
+            <button
+              id="nav-prev-edge"
+              class="stage-arrow stage-arrow--prev"
+              type="button"
+              aria-label="Página anterior"
+              title="Página anterior"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+
+            <button
+              id="nav-next-edge"
+              class="stage-arrow stage-arrow--next"
+              type="button"
+              aria-label="Próxima página"
+              title="Próxima página"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+
+            <!-- Touch Gesture Hint -->
+            <div class="stage-hint" id="stage-hint">
+              <span>Arraste a página para o lado para folhear</span>
+            </div>
+          </main>
+
+          <!-- Clean Bottom Navigation Bar -->
+          <footer class="dock">
+            <div class="dock__inner">
+              <button id="btn-first" class="dock-btn" type="button" title="Ir para a capa" aria-label="Ir para a capa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m11 17-5-5 5-5" />
+                  <path d="m18 17-5-5 5-5" />
+                </svg>
+              </button>
+
+              <button id="btn-prev" class="dock-btn" type="button" title="Página anterior" aria-label="Página anterior">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+
+              <div class="dock-scrubber">
+                <input
+                  id="page-range"
+                  type="range"
+                  min="0"
+                  max="9"
+                  step="1"
+                  value="0"
+                  aria-label="Navegar pelas páginas do livro"
+                />
+                <div class="dock-counter">
+                  <span id="page-indicator">Capa</span>
+                  <span id="page-total" class="dock-counter__muted">/10</span>
+                </div>
+              </div>
+
+              <button id="btn-next" class="dock-btn" type="button" title="Próxima página" aria-label="Próxima página">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+
+              <button id="btn-last" class="dock-btn" type="button" title="Ir para a contracapa" aria-label="Ir para a contracapa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m13 17 5-5-5-5" />
+                  <path d="m6 17 5-5-5-5" />
+                </svg>
+              </button>
+            </div>
+          </footer>
+
+          <!-- Table of Contents / Page Thumbnails Drawer -->
+          <div class="drawer-backdrop" id="toc-backdrop" hidden>
+            <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="toc-title">
+              <div class="drawer__header">
+                <div>
+                  <p class="drawer__eyebrow">Festival Expressar</p>
+                  <h2 id="toc-title" class="drawer__title">Sumário &amp; Páginas</h2>
+                </div>
+                <button id="btn-toc-close" class="icon-btn" type="button" aria-label="Fechar sumário">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div class="drawer__grid" id="toc-grid"></div>
+            </aside>
+          </div>
+
+          <!-- Interactive Hotspot Detail Card -->
+          <div class="modal-backdrop" id="hotspot-backdrop" hidden>
+            <div class="hotspot-modal" role="dialog" aria-modal="true" aria-labelledby="hotspot-modal-title">
+              <button id="btn-hotspot-close" class="hotspot-modal__close" type="button" aria-label="Fechar detalhe">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+              <span id="hotspot-modal-tag" class="hotspot-modal__tag">Destaque</span>
+              <h3 id="hotspot-modal-title" class="hotspot-modal__title"></h3>
+              <p id="hotspot-modal-desc" class="hotspot-modal__desc"></p>
+              <div id="hotspot-modal-meta" class="hotspot-modal__meta"></div>
+              <a id="hotspot-modal-link" class="hotspot-modal__link" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                Explorar mais →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
